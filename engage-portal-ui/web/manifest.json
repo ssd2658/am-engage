@@ -1,0 +1,9 @@
+{
+  "name": "AM Engage Portal",
+  "short_name": "Engage Portal",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1565C0",
+  "description": "LinkedIn job search and application handoff"
+}

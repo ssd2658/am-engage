@@ -1,0 +1,17 @@
+{
+  "name": "@am/engage-portal-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Engage operator portal (Flutter web) — LinkedIn jobs",
+  "scripts": {
+    "get": "flutter pub get",
+    "analyze": "flutter analyze --no-fatal-infos",
+    "test": "flutter test",
+    "run": "npm run run:local",
+    "run:local": "flutter run -d chrome --web-port=4013 --dart-define=API_BASE=http://localhost:4012",
+    "run:preprod": "flutter run -d chrome --web-port=4013 --dart-define=API_BASE=https://am-preprod.asrax.in/engage --dart-define=ROOT_PATH=/engage",
+    "build:local": "flutter build web --release --base-href=/",
+    "build:cluster": "flutter build web --release --base-href=/ --dart-define=API_BASE=https://am-preprod.asrax.in/engage --dart-define=ROOT_PATH=/engage",
+    "clean": "flutter clean"
+  }
+}

@@ -1,0 +1,43 @@
+[project]
+name = "am-engage"
+version = "0.1.0"
+description = "LinkedIn jobs portal — engage-agent + engage-portal-ui"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi>=0.110,<1",
+  "uvicorn[standard]>=0.27,<1",
+  "httpx>=0.27,<1",
+  "beautifulsoup4>=4.12,<5",
+  "lxml>=5.0,<6",
+  "pydantic>=2.6,<3",
+  "pydantic-settings>=2.0,<3",
+  "python-dotenv>=1.0,<2",
+  "motor>=3.3.0",
+  "mcp>=1.0,<2",
+  "PyJWT>=2.8,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pytest-asyncio>=0.23", "respx>=0.21"]
+
+[project.scripts]
+am-engage = "composition.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel.force-include]
+"engage-agent/composition" = "composition"
+"engage-agent/common" = "common"
+"engage-agent/linkedin" = "linkedin"
+"engage-agent/library" = "library"
+"engage-agent/applications" = "applications"
+"engage-agent/api" = "api"
+"engage-agent/engage_mcp" = "engage_mcp"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["engage-agent/tests"]
+pythonpath = ["engage-agent"]
+addopts = "--import-mode=importlib"

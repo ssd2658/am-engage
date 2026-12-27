@@ -1,0 +1,284 @@
+{
+  "info": {
+    "_postman_id": "ed64cac9-90b7-4fd3-a4f0-2ab45c949422",
+    "name": "AM-engage",
+    "description": "AM Engage Agent (linkedin-job-dashboard). Local: ENGAGE_AUTH_BYPASS=1 + LINKEDIN_MOCK=1 on :4012. One collection — switch shared workspace envs for other slots.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.request.headers.has('X-Request-Id')) {",
+          "  pm.request.headers.add({",
+          "    key: 'X-Request-Id',",
+          "    value: pm.variables.replaceIn('{{$guid}}')",
+          "  });",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "(function () {",
+          "  function setEnv(key, value) {",
+          "    if (value === undefined || value === null || value === '') return;",
+          "    var text = typeof value === 'string' ? value : String(value);",
+          "    pm.environment.set(key, text);",
+          "    pm.collectionVariables.set(key, text);",
+          "  }",
+          "  if (pm.response.code < 200 || pm.response.code >= 300) return;",
+          "  var body = {};",
+          "  try { body = pm.response.json(); } catch (e) { return; }",
+          "  if (body.access_token) setEnv('access_token', body.access_token);",
+          "  if (body.id) setEnv('applicationId', body.id);",
+          "  if (body.job_id) setEnv('jobId', body.job_id);",
+          "  if (Array.isArray(body) && body[0] && body[0].id) setEnv('jobId', body[0].id);",
+          "  if (body.items && body.items[0] && body.items[0].id) setEnv('jobId', body.items[0].id);",
+          "})();"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:4012" },
+    { "key": "jobId", "value": "100000001" },
+    { "key": "applicationId", "value": "" },
+    { "key": "access_token", "value": "" },
+    { "key": "role", "value": "python fastapi" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quota",
+      "item": [
+        {
+          "name": "GET /v1/quota",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v1/quota"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "GET /jobs?role=",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jobs?role={{role}}&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobs"],
+              "query": [
+                { "key": "role", "value": "{{role}}" },
+                { "key": "limit", "value": "10" },
+                { "key": "source", "value": "linkedin" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /v1/jobs/search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/jobs/search?role={{role}}&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "jobs", "search"],
+              "query": [
+                { "key": "role", "value": "{{role}}" },
+                { "key": "limit", "value": "10" },
+                { "key": "location", "value": "", "disabled": true },
+                { "key": "remote", "value": "true", "disabled": true },
+                { "key": "datePosted", "value": "past-week", "disabled": true },
+                { "key": "easyApply", "value": "true", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /jobs/{id}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/jobs/{{jobId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile Config",
+      "item": [
+        {
+          "name": "GET /profile-config",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/profile-config"
+          }
+        },
+        {
+          "name": "PUT /profile-config",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resume_text\": \"Senior software engineer Python FastAPI MongoDB Kafka cloud backend services Flutter TypeScript\"\n}"
+            },
+            "url": "{{baseUrl}}/profile-config"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Library",
+      "item": [
+        {
+          "name": "POST /v1/library (save)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobId\": \"{{jobId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/v1/library"
+          }
+        },
+        {
+          "name": "GET /v1/library (list)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/v1/library"
+          }
+        },
+        {
+          "name": "GET /v1/library/export (csv)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/library/export?format=csv",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "library", "export"],
+              "query": [
+                { "key": "format", "value": "csv" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /v1/library/export (json)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/v1/library/export?format=json",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "library", "export"],
+              "query": [
+                { "key": "format", "value": "json" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Applications",
+      "item": [
+        {
+          "name": "POST /applications/score/{jobId}",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  try {",
+                  "    var body = pm.response.json();",
+                  "    if (body.id) {",
+                  "      pm.collectionVariables.set('applicationId', String(body.id));",
+                  "      pm.environment.set('applicationId', String(body.id));",
+                  "    }",
+                  "  } catch (e) {}",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/applications/score/{{jobId}}"
+          }
+        },
+        {
+          "name": "GET /applications/by-job/{jobId}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/applications/by-job/{{jobId}}"
+          }
+        },
+        {
+          "name": "POST /applications/{id}/approve",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/applications/{{applicationId}}/approve"
+          }
+        },
+        {
+          "name": "POST /applications/{id}/mark-manual-done",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/applications/{{applicationId}}/mark-manual-done"
+          }
+        }
+      ]
+    }
+  ]
+}

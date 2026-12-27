@@ -1,0 +1,14 @@
+{
+  "name": "am-engage",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Monorepo wrappers — engage-agent API + Flutter engage-portal-ui",
+  "scripts": {
+    "backend:start": "python -m composition.main",
+    "test": "pytest -q engage-agent/tests",
+    "ui:get": "npm --prefix engage-portal-ui run get",
+    "ui:test": "npm --prefix engage-portal-ui run test",
+    "ui:run": "npm --prefix engage-portal-ui run run:local",
+    "start": "npm run backend:start"
+  }
+}

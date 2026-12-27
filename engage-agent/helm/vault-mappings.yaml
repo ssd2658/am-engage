@@ -1,0 +1,12 @@
+# Vault key → env var mappings (no secret values in git).
+
+vault:
+  secretPaths:
+    engage-agent:
+      mappings:
+        LINKEDIN_PERSONAL_ACCESS_TOKEN: "LINKEDIN_PERSONAL_ACCESS_TOKEN"
+        LINKEDIN_COMPANY_ACCESS_TOKEN: "LINKEDIN_COMPANY_ACCESS_TOKEN"
+        LINKEDIN_ACCESS_TOKEN: "LINKEDIN_ACCESS_TOKEN"
+        LINKEDIN_COMPANY_ORG_URN: "LINKEDIN_COMPANY_ORG_URN"
+        MONGO_URI: "MONGO_URI"
+        MONGO_DB: "MONGO_DB"

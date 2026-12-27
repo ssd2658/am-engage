@@ -1,0 +1,18 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: am-engage-mongo
+    ports:
+      # 27017 often taken by am-port-exposer; use 27018 for engage local
+      - "27018:27017"
+    volumes:
+      - engage_mongo_data:/data/db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  engage_mongo_data:

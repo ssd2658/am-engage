@@ -1,0 +1,16 @@
+name: am-engage
+release: am-engage
+runtime: python
+language: python
+dockerfile: engage-agent/Dockerfile
+context: ..
+image: ghcr.io/am-portfolio/am-engage
+components:
+  - engage-agent
+github:
+  repo: AM-Portfolio/am-engage
+  service: am-engage
+  ref: main
+deploy:
+  via: helm
+  rebuild: always
